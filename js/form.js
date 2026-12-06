@@ -1,9 +1,12 @@
 import { isEscapeKey } from './util.js';
+import { sendData } from './api.js';
+import { showSuccess, showError } from './messages.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const uploadInput = uploadForm.querySelector('.img-upload__input');
 const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const cancelButton = uploadForm.querySelector('.img-upload__cancel');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const commentInput = uploadForm.querySelector('.text__description');
 const previewImage = uploadForm.querySelector('.img-upload__preview img');
@@ -229,11 +232,35 @@ const onUploadInputChange = () => {
   }
 };
 
+const onFormSubmit = (evt) => {
+  evt.preventDefault();
+
+  if (!pristine.validate()) {
+    return;
+  }
+
+  submitButton.disabled = true;
+
+  sendData(
+    new FormData(uploadForm),
+    () => {
+      submitButton.disabled = false;
+      closeUploadForm();
+      showSuccess();
+    },
+    () => {
+      submitButton.disabled = false;
+      showError();
+    },
+  );
+};
+
 const initUploadForm = () => {
   uploadInput.addEventListener('change', onUploadInputChange);
   scaleSmallerButton.addEventListener('click', onScaleSmallerClick);
   scaleBiggerButton.addEventListener('click', onScaleBiggerClick);
   effectRadios.forEach((radio) => radio.addEventListener('change', onEffectChange));
+  uploadForm.addEventListener('submit', onFormSubmit);
   setScale(SCALE_DEFAULT);
   setEffect(DEFAULT_EFFECT);
 };
